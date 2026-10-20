@@ -6004,7 +6004,7 @@ async function viewReport(
                         report.createdAt
                             ? new Date(
                                 report.createdAt
-                            ).toLocaleString()
+                            ).toLocaleString("en-GB")
                             : "—"
                     }
 
@@ -6021,7 +6021,7 @@ async function viewReport(
                         report.updatedAt
                             ? new Date(
                                 report.updatedAt
-                            ).toLocaleString()
+                            ).toLocaleString("en-GB")
                             : "—"
                     }
 
@@ -6038,7 +6038,7 @@ async function viewReport(
                         report.submittedAt
                             ? new Date(
                                 report.submittedAt
-                            ).toLocaleString()
+                            ).toLocaleString("en-GB")
                             : "Not submitted"
                     }
 

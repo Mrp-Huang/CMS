@@ -263,6 +263,15 @@ let members =
 let currentType =
     "all";
 
+let linkedCellId =
+    "";
+
+let linkedDateStart =
+    "";
+
+let linkedDateEnd =
+    "";
+
 
 let selectedRecord =
     null;
@@ -338,6 +347,11 @@ const recordSearch =
 const recordDate =
     document.getElementById(
         "recordDate"
+    );
+
+const linkedRecordsNotice =
+    document.getElementById(
+        "linkedRecordsNotice"
     );
 
 
@@ -2362,6 +2376,46 @@ function getFilteredRecords() {
 
     }
 
+    if (linkedCellId) {
+
+        records =
+            records.filter(
+                function(record) {
+
+                    return String(
+                        record.cellId || ""
+                    ) === linkedCellId;
+
+                }
+            );
+
+    }
+
+
+    if (linkedDateStart || linkedDateEnd) {
+
+        records =
+            records.filter(
+                function(record) {
+
+                    const dateKey =
+                        String(
+                            record.date || ""
+                        )
+                        .slice(0, 10);
+
+
+                    return Boolean(dateKey)
+                        &&
+                        (!linkedDateStart || dateKey >= linkedDateStart)
+                        &&
+                        (!linkedDateEnd || dateKey <= linkedDateEnd);
+
+                }
+            );
+
+    }
+
 
     const search =
         recordSearch
@@ -2500,6 +2554,129 @@ function getFilteredRecords() {
 
 
     return records;
+
+}
+
+
+function applyDashboardRecordLink() {
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    const type =
+        params.get("type");
+
+    const cellId =
+        params.get("cellId");
+
+    const start =
+        params.get("start") || "";
+
+    const end =
+        params.get("end") || "";
+
+
+    if (
+        !["attendance", "report"].includes(type)
+        ||
+        !cellId
+    ) {
+
+        return;
+
+    }
+
+
+    linkedCellId =
+        cellId;
+
+    linkedDateStart =
+        /^\d{4}-\d{2}-\d{2}$/.test(start)
+            ? start
+            : "";
+
+    linkedDateEnd =
+        /^\d{4}-\d{2}-\d{2}$/.test(end)
+            ? end
+            : "";
+
+    currentType =
+        type;
+
+    if (recordSearch) {
+
+        recordSearch.value =
+            "";
+
+    }
+
+    if (recordDate) {
+
+        recordDate.value =
+            "";
+
+    }
+
+    recordTabs.forEach(
+        function(tab) {
+
+            tab.classList.toggle(
+                "active",
+                tab.dataset.type === type
+            );
+
+        }
+    );
+
+
+    const cell =
+        cells.find(
+            item =>
+                String(
+                    item.id ||
+                    item.cell_id ||
+                    ""
+                ) === cellId
+        );
+
+    const cellName =
+        cell?.name ||
+        cell?.cell_name ||
+        "selected cell";
+
+    const dateRange =
+        linkedDateStart && linkedDateEnd
+            ? ` from ${formatDate(linkedDateStart)} to ${formatDate(linkedDateEnd)}`
+            : "";
+
+    const recordTypeLabel =
+        type === "attendance"
+            ? "attendance"
+            : "weekly report";
+
+
+    if (linkedRecordsNotice) {
+
+        linkedRecordsNotice.hidden =
+            false;
+
+        linkedRecordsNotice.textContent =
+            `Showing ${recordTypeLabel} records for ${cellName}${dateRange}. Use View to open a record's full details.`;
+
+    }
+
+    renderRecords();
+
+    updateSummary(
+        getFilteredRecords()
+    );
+
+    recordsTablePanel?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 
 }
 
@@ -4795,9 +4972,9 @@ function showReportDetails(
         <div class="records-report-photo-container"></div>
 
         <div class="report-meta">
-            <div><strong>Created:</strong> ${report.createdAt || report.created_at ? escapeHTML(new Date(report.createdAt || report.created_at).toLocaleString()) : "—"}</div>
-            <div><strong>Last Updated:</strong> ${report.updatedAt || report.updated_at ? escapeHTML(new Date(report.updatedAt || report.updated_at).toLocaleString()) : "—"}</div>
-            <div><strong>Submitted:</strong> ${report.submittedAt || report.submitted_at ? escapeHTML(new Date(report.submittedAt || report.submitted_at).toLocaleString()) : "Not submitted"}</div>
+            <div><strong>Created:</strong> ${report.createdAt || report.created_at ? escapeHTML(new Date(report.createdAt || report.created_at).toLocaleString("en-GB")) : "—"}</div>
+            <div><strong>Last Updated:</strong> ${report.updatedAt || report.updated_at ? escapeHTML(new Date(report.updatedAt || report.updated_at).toLocaleString("en-GB")) : "—"}</div>
+            <div><strong>Submitted:</strong> ${report.submittedAt || report.submitted_at ? escapeHTML(new Date(report.submittedAt || report.submitted_at).toLocaleString("en-GB")) : "Not submitted"}</div>
         </div>
     `;
 
@@ -8922,6 +9099,25 @@ if (
 
             }
 
+            linkedCellId =
+                "";
+
+            linkedDateStart =
+                "";
+
+            linkedDateEnd =
+                "";
+
+            if (linkedRecordsNotice) {
+
+                linkedRecordsNotice.hidden =
+                    true;
+
+                linkedRecordsNotice.textContent =
+                    "";
+
+            }
+
 
             currentType =
                 "all";
@@ -9920,6 +10116,8 @@ async function initializeRecordsCenter() {
     updateSummary();
 
     renderRecords();
+
+    applyDashboardRecordLink();
 
     console.log(
         "CMS Records Center loaded successfully."

@@ -3129,7 +3129,7 @@ function dashboardFormatDateKey(
     )
         ? dateKey
         : date.toLocaleDateString(
-            undefined,
+        "en-GB",
             {
                 day: "2-digit",
                 month: "2-digit",
@@ -3215,6 +3215,26 @@ function dashboardIsSubmittedReport(
         Boolean(
             report.submitted_at
         );
+
+}
+
+function dashboardBuildRecordsLink(
+    type,
+    cellId,
+    weekStart,
+    weekEnd
+) {
+
+    const params =
+        new URLSearchParams({
+            type,
+            cellId: String(cellId),
+            start: weekStart,
+            end: weekEnd
+        });
+
+
+    return `records.html?${params.toString()}`;
 
 }
 
@@ -3317,6 +3337,20 @@ function dashboardRenderWeeklyCellComparison() {
         summary.textContent =
             "No cell meeting dates have been recorded yet.";
 
+        if (weeklyComparisonExportButton) {
+
+            weeklyComparisonExportButton.disabled =
+                true;
+
+        }
+
+        if (weeklyComparisonPrintButton) {
+
+            weeklyComparisonPrintButton.disabled =
+                true;
+
+        }
+
         container.innerHTML = `
             <div class="attention-empty">
                 Record meeting attendance to start comparing cells.
@@ -3324,6 +3358,20 @@ function dashboardRenderWeeklyCellComparison() {
         `;
 
         return;
+
+    }
+
+    if (weeklyComparisonExportButton) {
+
+        weeklyComparisonExportButton.disabled =
+            false;
+
+    }
+
+    if (weeklyComparisonPrintButton) {
+
+        weeklyComparisonPrintButton.disabled =
+            false;
 
     }
 
@@ -3467,10 +3515,62 @@ function dashboardRenderWeeklyCellComparison() {
                                         )
                                 );
 
+                            const presentVisitorIds =
+                                new Set(
+                                    cmsDashboardData.visitorVisits
+                                        .filter(
+                                            visit =>
+                                                dashboardStatus(
+                                                    visit.status
+                                                ) === "present"
+                                                &&
+                                                (
+                                                    String(
+                                                        visit.attendance_session_id
+                                                    ) ===
+                                                    String(
+                                                        meeting.id
+                                                    )
+                                                    ||
+                                                    (
+                                                        !visit.attendance_session_id
+                                                        &&
+                                                        String(
+                                                            visit.cell_id
+                                                        ) ===
+                                                        String(
+                                                            cell.id
+                                                        )
+                                                        &&
+                                                        dashboardDateKey(
+                                                            visit.visit_date
+                                                        ) ===
+                                                        dashboardDateKey(
+                                                            meeting.meeting_date
+                                                        )
+                                                    )
+                                                )
+                                                &&
+                                                visit.visitor_id !==
+                                                null
+                                                &&
+                                                visit.visitor_id !==
+                                                undefined
+                                        )
+                                        .map(
+                                            visit =>
+                                                String(
+                                                    visit.visitor_id
+                                                )
+                                        )
+                                );
+
                             return {
                                 meeting,
                                 presentCount:
                                     presentMemberIds.size,
+                                visitorCount:
+                                    presentVisitorIds.size,
                                 attendancePercent:
                                     members.length
                                         ? presentMemberIds.size /
@@ -3500,11 +3600,37 @@ function dashboardRenderWeeklyCellComparison() {
                             meetingStats.reduce(
                                 (sum, item) =>
                                     sum +
-                                    item.presentCount,
+                                    item.presentCount +
+                                    item.visitorCount,
                                 0
                             ) /
                             meetingStats.length
                         )
+                        : 0;
+
+                const totalMemberPresent =
+                    meetingStats.reduce(
+                        (sum, item) =>
+                            sum +
+                            item.presentCount,
+                        0
+                    );
+
+                const totalVisitors =
+                    meetingStats.reduce(
+                        (sum, item) =>
+                            sum +
+                            item.visitorCount,
+                        0
+                    );
+
+                const averageMemberAttendance =
+                    meetingStats.length
+                        ? Math.round(
+                            totalMemberPresent /
+                            meetingStats.length *
+                            10
+                        ) / 10
                         : 0;
 
                 const submittedMeetingDates =
@@ -3565,6 +3691,10 @@ function dashboardRenderWeeklyCellComparison() {
                     cell,
                     averageAttendancePercent,
                     typicalAttendance,
+                    averageMemberAttendance,
+                    activeMemberCount: members.length,
+                    totalMemberPresent,
+                    totalVisitors,
                     meetingCount: meetings.length,
                     submittedReportCount,
                     reportPercent,
@@ -3584,9 +3714,57 @@ function dashboardRenderWeeklyCellComparison() {
                 item.meetingCount > 0
         ).length;
 
+    const totalMemberPresent =
+        comparisonRows.reduce(
+            (sum, item) =>
+                sum +
+                item.totalMemberPresent,
+            0
+        );
+
+    const totalVisitors =
+        comparisonRows.reduce(
+            (sum, item) =>
+                sum +
+                item.totalVisitors,
+            0
+        );
+
+    const totalPresent =
+        totalMemberPresent +
+        totalVisitors;
+
+    const registeredMemberCount =
+        cmsDashboardData.members.length;
+
+    const totalAttendancePercent =
+        registeredMemberCount
+            ? Math.round(
+                totalMemberPresent /
+                registeredMemberCount *
+                100
+            )
+            : 0;
+
+    const totalMeetings =
+        comparisonRows.reduce(
+            (sum, item) =>
+                sum +
+                item.meetingCount,
+            0
+        );
+
+    const totalSubmittedReports =
+        comparisonRows.reduce(
+            (sum, item) =>
+                sum +
+                item.submittedReportCount,
+            0
+        );
+
 
     summary.textContent =
-        `Attendance by cell for meetings from ${dashboardFormatDateKey(weekStart)} to ${dashboardFormatDateKey(selectedDate)}. Attendance is the average percentage present per meeting; typical attendance is the average number present. Reports count only when submitted for the meeting date.`;
+        `Attendance by cell for meetings from ${dashboardFormatDateKey(weekStart)} to ${dashboardFormatDateKey(selectedDate)}. The all-cells attendance percentage is members present out of all registered CMS members; visitors are counted separately. Typical attendance includes members and visitors present per meeting. Reports count only when submitted for the meeting date.`;
 
 
     container.innerHTML =
@@ -3630,11 +3808,28 @@ function dashboardRenderWeeklyCellComparison() {
                                             ? `Latest meeting ${escapeDashboardHTML(dashboardFormatDateKey(item.latestMeetingDate))}`
                                             : "No meeting this week"}</small>
                                     </th>
-                                    <td>${item.averageAttendancePercent}%</td>
-                                    <td>${item.typicalAttendance} present</td>
+                                    <td>
+                                        <a
+                                            class="weekly-comparison-link"
+                                            href="${escapeDashboardHTML(dashboardBuildRecordsLink("attendance", item.cell.id, weekStart, selectedDate))}"
+                                            aria-label="View ${escapeDashboardHTML(item.cell.name)} attendance records for this week"
+                                        >${item.averageAttendancePercent}%</a>
+                                    </td>
+                                    <td>
+                                        <a
+                                            class="weekly-comparison-link"
+                                            href="${escapeDashboardHTML(dashboardBuildRecordsLink("attendance", item.cell.id, weekStart, selectedDate))}"
+                                            aria-label="View ${escapeDashboardHTML(item.cell.name)} attendance records for this week"
+                                        >${item.typicalAttendance} present</a>
+                                        <small>${item.averageMemberAttendance}/${item.activeMemberCount} members avg · ${item.totalVisitors} ${item.totalVisitors === 1 ? "visitor" : "visitors"}</small>
+                                    </td>
                                     <td>${item.meetingCount}</td>
                                     <td>
-                                        <span class="weekly-comparison-report">${item.submittedReportCount}/${item.meetingCount} (${item.reportPercent}%)</span>
+                                        <a
+                                            class="weekly-comparison-report weekly-comparison-link"
+                                            href="${escapeDashboardHTML(dashboardBuildRecordsLink("report", item.cell.id, weekStart, selectedDate))}"
+                                            aria-label="View ${escapeDashboardHTML(item.cell.name)} weekly reports for this week"
+                                        >${item.submittedReportCount}/${item.meetingCount} (${item.reportPercent}%)</a>
                                     </td>
                                     <td>
                                         <div
@@ -3653,6 +3848,23 @@ function dashboardRenderWeeklyCellComparison() {
                         )
                         .join("")}
                 </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">All cells total</th>
+                        <td>${totalAttendancePercent}%</td>
+                        <td>
+                            ${totalPresent} present
+                            <small>${totalMemberPresent} of ${registeredMemberCount} members · ${totalVisitors} visitors</small>
+                        </td>
+                        <td>${totalMeetings}</td>
+                        <td>
+                            <span class="weekly-comparison-report">${totalSubmittedReports}/${totalMeetings} (${totalMeetings
+                                ? Math.round(totalSubmittedReports / totalMeetings * 100)
+                                : 0}%)</span>
+                        </td>
+                        <td>&mdash;</td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     `;
@@ -3664,6 +3876,161 @@ function dashboardRenderWeeklyCellComparison() {
 
     select.onchange =
         dashboardRenderWeeklyCellComparison;
+
+}
+
+
+const weeklyComparisonExportButton =
+    document.getElementById(
+        "weekly-comparison-export"
+    );
+
+
+if (weeklyComparisonExportButton) {
+
+    weeklyComparisonExportButton.addEventListener(
+        "click",
+        function() {
+
+            const table =
+                document.querySelector(
+                    "#weekly-cell-comparison .weekly-comparison-table"
+                );
+
+            const select =
+                document.getElementById(
+                    "meeting-week-select"
+                );
+
+
+            if (!table || !select?.value) {
+
+                return;
+
+            }
+
+
+            const weekEnd =
+                select.value;
+
+            const weekStartDate =
+                new Date(
+                    `${weekEnd}T00:00:00Z`
+                );
+
+            weekStartDate.setUTCDate(
+                weekStartDate.getUTCDate() - 6
+            );
+
+            const weekStart =
+                weekStartDate.toISOString().slice(0, 10);
+
+            const csvRows = [
+                ["Weekly Cell Comparison"],
+                [
+                    "Meeting period",
+                    `${dashboardFormatDateKey(weekStart)} - ${dashboardFormatDateKey(weekEnd)}`
+                ],
+                [],
+                ...Array.from(
+                    table.rows,
+                    row =>
+                        Array.from(
+                            row.cells,
+                            cell =>
+                                cell.innerText
+                                    .replace(/\s+/g, " ")
+                                    .trim()
+                        )
+                )
+            ];
+
+            const csv =
+                "\uFEFF" +
+                csvRows
+                    .map(
+                        row =>
+                            row
+                                .map(
+                                    value =>
+                                        `"${String(value).replace(/"/g, '""')}"`
+                                )
+                                .join(",")
+                    )
+                    .join("\r\n");
+
+            const blob =
+                new Blob(
+                    [csv],
+                    {
+                        type: "text/csv;charset=utf-8"
+                    }
+                );
+
+            const url =
+                URL.createObjectURL(blob);
+
+            const link =
+                document.createElement("a");
+
+            link.href = url;
+            link.download =
+                `weekly-cell-comparison-${weekEnd}.csv`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(
+                function() {
+
+                    URL.revokeObjectURL(url);
+
+                },
+                1000
+            );
+
+        }
+    );
+
+}
+
+
+const weeklyComparisonPrintButton =
+    document.getElementById(
+        "weekly-comparison-print"
+    );
+
+
+if (weeklyComparisonPrintButton) {
+
+    weeklyComparisonPrintButton.addEventListener(
+        "click",
+        function() {
+
+            document.body.classList.add(
+                "weekly-comparison-printing"
+            );
+
+            window.addEventListener(
+                "afterprint",
+                function clearPrintMode() {
+
+                    document.body.classList.remove(
+                        "weekly-comparison-printing"
+                    );
+
+                    window.removeEventListener(
+                        "afterprint",
+                        clearPrintMode
+                    );
+
+                }
+            );
+
+            window.print();
+
+        }
+    );
 
 }
 
@@ -5281,7 +5648,7 @@ async function loadCMSDashboardFromSupabase() {
         dashboardSetText(
             "lastUpdated",
             new Date()
-                .toLocaleString()
+                .toLocaleString("en-GB")
         );
 
 

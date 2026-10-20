@@ -3257,7 +3257,8 @@ function printEvangelismById(id) {
             <style>
 
                 @page {
-                    margin: 14mm;
+                    size: A4 portrait;
+                    margin: 10mm;
                 }
 
 
@@ -3274,10 +3275,11 @@ function printEvangelismById(id) {
                         #222;
 
                     font-size:
-                        11pt;
+                        9pt;
 
                     line-height:
-                        1.5;
+                        1.35;
+
 
                 }
 
@@ -3286,6 +3288,20 @@ function printEvangelismById(id) {
 
                     color:
                         #294895;
+
+                    margin:
+                        0 0 3px;
+
+                    font-size:
+                        18pt;
+
+                }
+
+
+                body > p {
+
+                    margin:
+                        0 0 10px;
 
                 }
 
@@ -3299,18 +3315,71 @@ function printEvangelismById(id) {
                         1px solid #ddd;
 
                     padding-bottom:
-                        6px;
+                        3px;
 
                     margin-top:
-                        25px;
+                        12px;
+
+                    margin-bottom:
+                        6px;
+
+                    font-size:
+                        12pt;
+                }
+
+
+                .metadata-grid {
+
+                    display:
+                        grid;
+
+                    grid-template-columns:
+                        repeat(2, minmax(0, 1fr));
+
+                    gap:
+                        6px 12px;
+
+                }
+
+
+                .summary-grid {
+
+                    display:
+                        grid;
+
+                    grid-template-columns:
+                        repeat(4, minmax(0, 1fr));
+
+                    gap:
+                        5px;
 
                 }
 
 
                 .field {
 
-                    margin-bottom:
-                        14px;
+                    min-width:
+                        0;
+
+                    margin:
+                        0;
+
+                    padding:
+                        6px 8px;
+
+                    border:
+                        1px solid #e1e6ee;
+
+                    border-radius:
+                        3px;
+
+                }
+
+
+                .summary-grid .field {
+
+                    padding:
+                        5px 7px;
 
                 }
 
@@ -3324,7 +3393,7 @@ function printEvangelismById(id) {
                         #777;
 
                     font-size:
-                        11px;
+                        8px;
 
                     font-weight:
                         bold;
@@ -3333,21 +3402,23 @@ function printEvangelismById(id) {
                         uppercase;
 
                     margin-bottom:
-                        4px;
-
+                        2px;
                 }
 
 
                 .value {
 
                     font-size:
-                        14px;
+                        10pt;
 
                     line-height:
-                        1.6;
+                        1.3;
 
                     white-space:
                         pre-wrap;
+
+                    overflow-wrap:
+                        anywhere;
 
                 }
 
@@ -3361,11 +3432,10 @@ function printEvangelismById(id) {
                         collapse;
 
                     margin-top:
-                        12px;
+                        6px;
 
                     font-size:
-                        11px;
-
+                        8pt;
                 }
 
 
@@ -3376,7 +3446,7 @@ function printEvangelismById(id) {
                         1px solid #ccc;
 
                     padding:
-                        7px;
+                        4px 5px;
 
                     text-align:
                         left;
@@ -3401,8 +3471,14 @@ function printEvangelismById(id) {
 
                 tr,
                 .field {
+                    break-inside:
+                        avoid;
+                }
 
-                    page-break-inside:
+
+                h2 {
+
+                    break-after:
                         avoid;
 
                 }
@@ -3410,7 +3486,8 @@ function printEvangelismById(id) {
                 @media screen {
 
                     body {
-                        margin: 32px;
+                        max-width: 900px;
+                        margin: 32px auto;
                     }
 
                 }
@@ -3430,6 +3507,7 @@ function printEvangelismById(id) {
                 Evangelism Record
             </p>
 
+            <div class="metadata-grid">
 
             <div class="field">
 
@@ -3513,11 +3591,14 @@ function printEvangelismById(id) {
 
             </div>
 
+            </div>
+
 
             <h2>
                 Summary
             </h2>
 
+            <div class="summary-grid">
 
             <div class="field">
 
@@ -3609,6 +3690,7 @@ function printEvangelismById(id) {
 
             </div>
 
+            </div>
 
             ${peopleTable}
 
@@ -3617,8 +3699,7 @@ function printEvangelismById(id) {
                 Details
             </h2>
 
-
-            <div class="value">
+            <div class="value narrative">
                 ${escapeHTML(
                     displayValue(
                         record.details
@@ -3632,7 +3713,7 @@ function printEvangelismById(id) {
             </h2>
 
 
-            <div class="value">
+            <div class="value narrative">
                 ${escapeHTML(
                     displayValue(
                         record.nextAction

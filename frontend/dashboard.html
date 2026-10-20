@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 
 <head>
 
@@ -1273,6 +1273,7 @@
              ================================================= -->
 
         <section
+            id="weekly-cell-comparison-section"
             class="dashboard-section"
             data-coordinator-only="true"
         >
@@ -1287,20 +1288,39 @@
 
 
                     <p>
-                        Compare attendance and submitted reports for each cell's meeting dates.
+                        Select attendance or report figures to view full records. Download or print this weekly summary for coordinator reporting.
                     </p>
 
                 </div>
 
 
-                <label class="meeting-week-filter">
-                    Meeting week ending
-                    <select
-                        id="meeting-week-select"
-                        aria-label="Select a meeting week ending date"
-                    >
-                    </select>
-                </label>
+                <div class="weekly-comparison-controls">
+                    <label class="meeting-week-filter">
+                        Meeting week ending
+                        <select
+                            id="meeting-week-select"
+                            aria-label="Select a meeting week ending date"
+                        >
+                        </select>
+                    </label>
+
+                    <div class="weekly-comparison-actions">
+                        <button
+                            id="weekly-comparison-export"
+                            class="secondary-button"
+                            type="button"
+                        >
+                            Download CSV
+                        </button>
+                        <button
+                            id="weekly-comparison-print"
+                            class="primary-button"
+                            type="button"
+                        >
+                            Print / Save PDF
+                        </button>
+                    </div>
+                </div>
 
             </div>
 

@@ -438,7 +438,7 @@ function loadDashboard() {
 
         setText(
             "lastUpdated",
-            new Date().toLocaleString()
+            new Date().toLocaleString("en-GB")
         );
 
 
@@ -2885,7 +2885,7 @@ function getReportDate(
     report
 ) {
 
-    return (
+    return formatDashboardDate(
 
         report.date ||
 
@@ -2914,7 +2914,7 @@ function getGenericDate(
     record
 ) {
 
-    return (
+    return formatDashboardDate(
 
         record.date ||
 
@@ -2931,6 +2931,46 @@ function getGenericDate(
         "—"
 
     );
+
+}
+
+
+function formatDashboardDate(
+    value
+) {
+
+    if (!value) {
+
+        return "—";
+
+    }
+
+
+    const dateValue =
+        String(value);
+
+    const dateOnlyMatch =
+        dateValue.match(
+            /^(\d{4})-(\d{2})-(\d{2})$/
+        );
+
+
+    if (dateOnlyMatch) {
+
+        return `${dateOnlyMatch[3]}/${dateOnlyMatch[2]}/${dateOnlyMatch[1]}`;
+
+    }
+
+
+    const date =
+        new Date(dateValue);
+
+
+    return Number.isNaN(
+        date.getTime()
+    )
+        ? dateValue
+        : date.toLocaleDateString("en-GB");
 
 }
 

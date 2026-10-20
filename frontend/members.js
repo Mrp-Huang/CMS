@@ -2479,7 +2479,7 @@ function printMembersByCell() {
 
     printFrame.contentDocument.write(`
         <!DOCTYPE html>
-        <html lang="en">
+        <html lang="en-GB">
         <head>
             <meta charset="UTF-8">
             <title>CMS Members by Cell</title>

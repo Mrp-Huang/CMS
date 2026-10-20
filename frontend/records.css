@@ -219,6 +219,22 @@
 
 }
 
+.linked-records-notice {
+
+    margin-top: 10px !important;
+
+    padding: 10px 12px;
+
+    border-left: 3px solid #294895;
+
+    border-radius: 4px;
+
+    background: #f1f5fc;
+
+    color: #35445f !important;
+
+}
+
 
 /* =========================================
    TABLE

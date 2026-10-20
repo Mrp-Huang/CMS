@@ -332,7 +332,7 @@ function formatDateTime(value) {
         return "—";
     }
 
-    return date.toLocaleString();
+    return date.toLocaleString("en-GB");
 }
 
 
