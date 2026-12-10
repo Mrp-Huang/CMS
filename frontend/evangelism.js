@@ -2767,6 +2767,21 @@ function viewEvangelism(id) {
             : `<p>No individual people were recorded.</p>`}
     `;
 
+    const feedbackContainer =
+        document.createElement("section");
+
+    evangelismViewContent.appendChild(
+        feedbackContainer
+    );
+
+    window.CMSRecordFeedback.mount({
+        container: feedbackContainer,
+        recordType: "evangelism",
+        recordId: record.id,
+        cellId: record.cellId,
+        title: "Coordinator feedback"
+    });
+
 
     evangelismViewModal.style.display = "flex";
 

@@ -2226,6 +2226,12 @@ function viewFollowUp(id) {
             </div>
 
 
+            <section
+                id="followUpRecordFeedback"
+                aria-label="Coordinator feedback"
+            ></section>
+
+
             <!-- VIEW FOOTER -->
 
             <div class="followup-view-footer">
@@ -2265,6 +2271,16 @@ function viewFollowUp(id) {
     document.body.appendChild(
         modal
     );
+
+    window.CMSRecordFeedback.mount({
+        container: modal.querySelector(
+            "#followUpRecordFeedback"
+        ),
+        recordType: "follow_up",
+        recordId: followUp.id,
+        cellId: followUp.cellId,
+        title: "Coordinator feedback"
+    });
 
 
     /* CLOSE X */

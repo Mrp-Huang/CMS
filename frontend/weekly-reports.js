@@ -6050,6 +6050,35 @@ async function viewReport(
 
     }
 
+    const reportFeedbackContainer =
+        document.createElement("section");
+
+    viewReportContent.appendChild(
+        reportFeedbackContainer
+    );
+
+    window.CMSRecordFeedback.mount({
+        container: reportFeedbackContainer,
+        recordType: "weekly_report",
+        recordId: report.id,
+        cellId: report.cellId,
+        title: "Coordinator feedback"
+    });
+
+    const attendanceFeedbackContainer =
+        document.createElement("section");
+
+    viewReportContent.appendChild(
+        attendanceFeedbackContainer
+    );
+
+    window.CMSRecordFeedback.mount({
+        container: attendanceFeedbackContainer,
+        recordType: "attendance",
+        recordId: attendance.session?.id,
+        cellId: report.cellId,
+        title: "Attendance feedback"
+    });
 
     if (
         viewReportModal
